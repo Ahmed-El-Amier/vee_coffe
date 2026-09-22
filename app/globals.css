@@ -1,2 +1,34 @@
 @import "tailwindcss";
 
+:root {
+  --text-muted: #8a7f68;
+}
+
+html,
+body {
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: none;
+}
+
+/* TEST ONLY — custom horizontal scrollbar for the paging prototype */
+.custom-scrollbar-x {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) transparent;
+}
+
+.custom-scrollbar-x::-webkit-scrollbar {
+  height: 8px;
+}
+
+.custom-scrollbar-x::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar-x::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 999px;
+}
+
+
