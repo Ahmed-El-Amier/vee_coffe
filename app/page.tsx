@@ -100,7 +100,7 @@ function stripSectionLeft(container: HTMLElement, id: string): number | null {
   return left;
 }
 
-/* STEP 6+7 — hero (poster look, AR/RTL). Coffee/signature block
+/* STEP 6+7 — hero (poster look, EN). Coffee/signature block
    intentionally skipped for now (owner: later). Category buttons
    navigate via the same tap engine. */
 function HeroPage({ go }: { go: (target: string) => void }) {
@@ -108,8 +108,8 @@ function HeroPage({ go }: { go: (target: string) => void }) {
   return (
     <div
       className="relative flex h-full flex-col overflow-y-auto px-6 pt-20 pb-8"
-      lang="ar"
-      dir="rtl"
+      lang="en"
+      dir="ltr"
     >
       {/* line-icon decorations (brand pattern family) */}
       <Image
@@ -137,27 +137,25 @@ function HeroPage({ go }: { go: (target: string) => void }) {
         className="pointer-events-none absolute bottom-40 left-6 rotate-12 opacity-60"
       />
 
-      {/* brand row */}
-      <div data-enter className="flex items-center gap-3">
+      {/* brand lockup: centered, stacked */}
+      <div data-enter className="flex flex-col items-center gap-1.5 text-center">
         <Image
           src="/brand/girl-mark.png"
           alt="Vee Coffee"
-          width={48}
-          height={82}
-          className="h-16 w-auto"
+          width={64}
+          height={110}
+          className="h-20 w-auto"
           priority
         />
-        <div>
-          <p className="font-en text-xl font-extrabold tracking-wide text-vee-green" dir="ltr">
-            Vee COFFEE
-          </p>
-          <p
-            className="font-en text-[10px] tracking-[0.22em] text-vee-green/70"
-            dir="ltr"
-          >
-            BREWED TO BRIGHTEN YOUR DAY
-          </p>
-        </div>
+        <p className="font-en text-xl font-extrabold tracking-wide text-vee-green" dir="ltr">
+          Vee COFFEE
+        </p>
+        <p
+          className="font-en text-[10px] tracking-[0.22em] text-vee-green/70"
+          dir="ltr"
+        >
+          BREWED TO BRIGHTEN YOUR DAY
+        </p>
       </div>
 
       {/* green arch with inverted headline (poster, flipped) */}
@@ -165,13 +163,13 @@ function HeroPage({ go }: { go: (target: string) => void }) {
         data-enter
         className="bg-vee-green mt-5 rounded-t-[9rem] px-6 pt-12 pb-7 text-center"
       >
-        <h1 className="font-ar-display text-vee-beige text-4xl leading-[1.3] font-bold">
-          روقان بالك
+        <h1 className="font-en text-vee-bg text-4xl leading-[1.25] font-extrabold">
+          Peace of Mind
           <br />
-          يبدأ من مشروبك
+          Begins with Your Drink
         </h1>
-        <p className="font-ar text-vee-beige/80 mt-3 text-base">
-          قهوة مختارة بعناية للحظاتك الجميلة
+        <p className="font-en text-vee-bg/80 mt-3 text-base">
+          Coffee crafted with care, for beautiful moments
         </p>
       </div>
 
@@ -182,17 +180,17 @@ function HeroPage({ go }: { go: (target: string) => void }) {
             key={c.id}
             data-enter
             onClick={() => go(c.id)}
-            className="bg-vee-green text-vee-beige font-ar rounded-full py-3 text-lg font-bold active:scale-95"
+            className="font-en bg-vee-sage rounded-full py-3 text-lg font-bold text-vee-bg active:scale-95"
           >
-            {c.ar}
+            {c.en}
           </button>
         ))}
       </div>
 
       {/* address + socials (the only "footer" — lives on hero by design) */}
       <div className="mt-auto pt-6 text-center">
-        <p data-enter className="font-ar text-vee-green text-base font-semibold">
-          امام بوابه توشكا قدام صيدليه الصفه
+        <p data-enter className="font-en text-vee-green text-base font-semibold">
+          In front of Toshiba Gate, facing El Safa Pharmacy
         </p>
         <p data-enter className="font-en mt-1 text-sm text-vee-green/70" dir="ltr">
           @veecoffee.eg
@@ -245,12 +243,12 @@ function PageBody({ page }: { page: PageId }) {
   return (
     <div className="flex h-full flex-col pt-20">
       <div className="custom-scrollbar-y min-h-0 flex-1 overflow-y-auto px-[6vw] pb-24">
-        <header data-enter className="bg-vee-beige/90 sticky top-0 z-10 pt-1 pb-4 backdrop-blur">
+        <header data-enter className="bg-vee-bg/90 sticky top-0 z-10 pt-1 pb-4 backdrop-blur">
           <h1 className="font-en text-vee-green text-4xl font-extrabold">
             {meta?.en}
           </h1>
-          <p className="font-ar text-vee-green/70 mt-1 text-lg">
-            {meta?.ar} · {items.length} أصناف
+          <p className="font-en text-vee-green/70 mt-1 text-lg">
+            {meta?.en} · {items.length} items
           </p>
         </header>
         <div className="flex flex-col gap-4 pt-2">
@@ -262,22 +260,22 @@ function PageBody({ page }: { page: PageId }) {
                 data-enter
                 className={`relative rounded-vee py-4 pr-4 pl-16 ${
                   dark
-                    ? 'bg-vee-green text-vee-beige shadow-vee-card'
-                    : 'bg-vee-beige text-vee-green border-vee-green/20 border-2'
+                    ? 'bg-vee-green text-vee-bg shadow-vee-card'
+                    : 'bg-vee-bg text-vee-green border-vee-sage/50 border-2'
                 }`}
               >
                 {/* price pill overlapping the top edge */}
                 <span
                   className={`font-en absolute -top-3 right-5 rounded-full px-3.5 py-1 text-base font-extrabold shadow ${
-                    dark ? 'bg-vee-beige text-vee-green' : 'bg-vee-green text-vee-beige'
+                    dark ? 'bg-vee-bg text-vee-green' : 'bg-vee-sage text-vee-bg'
                   }`}
                 >
                   {formatPrice(item)}
                 </span>
                 {/* icon medallion overlapping the side */}
                 <span
-                  className={`bg-vee-beige absolute top-1/2 -left-2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full shadow ${
-                    dark ? '' : 'border-vee-green/20 border-2'
+                  className={`bg-vee-bg absolute top-1/2 -left-2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full shadow ${
+                    dark ? '' : 'border-vee-sage/50 border-2'
                   }`}
                 >
                   <Image
@@ -293,7 +291,7 @@ function PageBody({ page }: { page: PageId }) {
                 {item.note ? (
                   <p
                     className={`font-en mt-0.5 text-xs ${
-                      dark ? 'text-vee-beige/70' : 'text-vee-green/60'
+                      dark ? 'text-vee-bg/70' : 'text-vee-green/60'
                     }`}
                   >
                     {item.note}
@@ -562,7 +560,7 @@ export default function VeeMenu() {
 
   if (!mounted) {
     return (
-      <main className="bg-vee-beige relative h-screen w-screen overflow-hidden">
+      <main className="bg-vee-bg relative h-screen w-screen overflow-hidden">
         <div className="flex h-full items-center justify-center">
           <p className="font-en text-vee-green">loading vee…</p>
         </div>
@@ -571,7 +569,7 @@ export default function VeeMenu() {
   }
 
   return (
-    <main className="bg-vee-beige relative h-screen w-screen overflow-hidden" style={{ touchAction: 'pan-x' }}>
+    <main className="relative h-screen w-screen overflow-hidden" style={{ touchAction: 'pan-x' }}>
       {/* Navbar z-50 above scroll container: 7 scrollable chips */}
       <nav
         ref={navRef}
@@ -597,8 +595,8 @@ export default function VeeMenu() {
             onClick={() => go(p.id)}
             className="font-en shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-opacity"
             style={{
-              background: active === p.id ? '#E9DCC3' : 'transparent',
-              color: active === p.id ? '#273C33' : '#E9DCC3',
+              background: active === p.id ? '#FCF9F4' : 'transparent',
+              color: active === p.id ? '#273C33' : '#FCF9F4',
               opacity: active === p.id ? 1 : 0.65,
             }}
           >
@@ -614,10 +612,10 @@ export default function VeeMenu() {
             key={p.id}
             aria-label={`go to ${p.en}`}
             onClick={() => go(p.id)}
-            className="bg-vee-beige h-2 rounded-full transition-all"
+            className="h-2 rounded-full transition-all"
             style={{
               width: active === p.id ? 28 : 8,
-              opacity: active === p.id ? 1 : 0.45,
+              background: active === p.id ? '#3B8F6B' : 'rgba(39,60,51,.3)',
             }}
           />
         ))}
@@ -629,14 +627,14 @@ export default function VeeMenu() {
           <button
             aria-label="previous section"
             onClick={() => step(-1)}
-            className="bg-vee-beige text-vee-green absolute top-1/2 left-3 z-50 h-11 w-11 -translate-y-1/2 rounded-full text-xl font-bold shadow-lg"
+            className="bg-vee-bg text-vee-green absolute top-1/2 left-3 z-50 h-11 w-11 -translate-y-1/2 rounded-full text-xl font-bold shadow-lg"
           >
             ←
           </button>
           <button
             aria-label="next section"
             onClick={() => step(1)}
-            className="bg-vee-beige text-vee-green absolute top-1/2 right-3 z-50 h-11 w-11 -translate-y-1/2 rounded-full text-xl font-bold shadow-lg"
+            className="bg-vee-bg text-vee-green absolute top-1/2 right-3 z-50 h-11 w-11 -translate-y-1/2 rounded-full text-xl font-bold shadow-lg"
           >
             →
           </button>
@@ -655,7 +653,7 @@ export default function VeeMenu() {
             <section
               key={p.id}
               id={`mobsec-${p.id}`}
-              className="bg-vee-beige relative h-full w-screen min-w-[100vw] shrink-0"
+              className="relative h-full w-screen min-w-[100vw] shrink-0"
             >
               {p.id === 'hero' ? <HeroPage go={go} /> : <PageBody page={p.id} />}
             </section>
@@ -673,7 +671,7 @@ export default function VeeMenu() {
             animate="center"
             exit="exit"
             transition={sectionTransition}
-            className="custom-scrollbar-x bg-vee-beige absolute inset-0 isolate h-full w-full overflow-x-auto overflow-y-hidden"
+            className="custom-scrollbar-x absolute inset-0 isolate h-full w-full overflow-x-auto overflow-y-hidden"
           >
             {current === 'hero' ? <HeroPage go={go} /> : <PageBody page={current} />}
           </motion.div>
@@ -710,7 +708,7 @@ export default function VeeMenu() {
                     fontSize="52"
                     fontStyle="italic"
                     fill="none"
-                    stroke="#E9DCC3"
+                    stroke="#FCF9F4"
                     strokeWidth="1.5"
                     className="curtain-name-stroke"
                     style={{ strokeDasharray: 400, strokeDashoffset: 400 }}

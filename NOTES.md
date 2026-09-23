@@ -19,7 +19,7 @@
 - Signature: CONFIRMED from menu 2026-09-21: `Vee 60 (Hot/Iced)` 135 + Aeropress 120 (was "V60 or V16?" — it's Vee 60). Owner has special photos of it to use in site — still pending.
 - FULL MENU received 2026-09-21 (in-chat photo, ~70 items, 11 blocks): HOT COFFEE 16 (65–135) | VEE SIGNATURE 2 | ICED COFFEE 8 (105–135) | SUMMER SMOOTHIE 8 (110–135) | FRAPPE WITH COFFEE 5 (120–130) | NON COFFEE FRAPPE 3 (110–120) | HOT DRINKS 5 (70–130) | ICED DRINKS 8 (90–135) | MATCHA CORNER 7 (120–145) | BAKERY & PASTRY 3 groups (80–125) | SANDWICHES & SALADS 5 (120/130 groups). Prices EGP presumed.
 - PROPOSED IA (2026-09-21, APPROVED by owner — "خلينا نجرب التقسيمة بتاعتك"): 8 tap-pages — Hero | Signature (Vee 60 + Aeropress) | Hot (16+5) | Iced Coffee (8) | Frappe (5+3) | Fresh (Smoothie 8 + Iced Drinks 8) | Matcha (7) | Food (Bakery + Sandwiches). Navbar = 8 chips, horizontally scrollable on mobile. Category pages may scroll internally (content, not nav — no conflict with tap-only rule).
-- LANGUAGE (owner decision 2026-09-21): menu/product content in ENGLISH, poster/hero marketing in ARABIC (bilingual; hero needs RTL).
+- LANGUAGE (owner decision, REVISED 2026-09-23): ENGLISH ONLY across the whole site — all Arabic copy removed (verified 0 Arabic chars in code). Hero headline now `Peace of Mind Begins with Your Drink` + `Coffee crafted with care, for beautiful moments`; address in EN; category buttons/navbar EN. AR fonts (Aref Ruqaa/Cairo) + tokens still loaded but unused — keep until owner confirms they never return, then drop. `ar` labels removed from `data/menu.ts`.
 - Vee 60 photos: NOT available yet — use a styled PLACEHOLDER until owner sends them.
 - Stack: Next.js 16.3.5 + React 19.2.8 + Tailwind CSS v4 (`@tailwindcss/postcss`) + TypeScript 5
 - Repo: git, branch `main`, single commit `a4c933a Initial commit from Create Next App` (clean status as of 2026-09-20)
@@ -35,10 +35,7 @@
   - `...19.43.27 (1).jpeg` — ⭐ HERO REFERENCE poster: beige bg + deep green arch/pill/bottom wave, cup on stone, Arabic headline `روقان بالك يبدأ من مشروبك`, sub `قهوة مختارة بعناية للحظاتك الجميلة`, footer `امام بوابه توشكا قدام صيدليه الصفه` + `@veecoffee.eg` (Insta/TikTok/Snap)
   - `...19.43.26.jpeg` — white promo: cup splash + `تُحضّر لتُنير يومك / Vee في كافيه` + study/work line-art
   - `...19.43.24.jpeg` + `...19.43.27.jpeg` — beige pattern backgrounds (leaf / bean / heart line icons, dense + sparse variants)
-- Colors (owner decision): TWO colors only, taken from hero reference poster:
-  - Beige/cream background ≈ `#E9DCC3` (sampled `#EDDBC7`, shadow-shifted — to be locked as token in plan phase)
-  - Deep green ≈ `#273C33` (sampled pill/bottom `#273C33`/`#293D33`; arch in shadow reads darker) — to be locked as token in plan phase
-  - Site should follow the poster's look/feel (`تحفة` like the poster).
+- Colors (owner decision, REVISED 2026-09-23): beige REPLACED. New identity = paper bg `#FCF9F4` (sampled from `pattern-bg.jpg`, tiled as body backdrop) + deep green `#273C33` + sage `#3B8F6B` (owner-given). Sage used for: alternating hero buttons, price pills on light cards, light-card/medallion borders, active dot, scrollbar. Old beige `#E9DCC3` fully removed (grep-verified).
 - Logo: girl-with-cup mark. Fonts (AR + EN): to be identified from posters — owner said images define them; exact font names/files still pending.
 - Constraints:
   - This is NOT standard Next.js — breaking changes possible. Before writing any code, read relevant guide in `node_modules/next/dist/docs/` and heed deprecation notices.
@@ -120,3 +117,8 @@ Goal: replace the 3-page motion TEST with the real 8-page Vee menu site, reusing
 - 2026-09-23: STEP 6+7 prompt received (`start STEP 6+7`, coffee block SKIPPED for now). Hero built (poster look, no V60 block) + verified (lint/build/bundle/image-200). Explained below per standing rule. Tweaks deferred by owner. Awaiting STEP 8 prompt.
 - 2026-09-23: Navbar fix (Arabic, direct): active chip auto-centers into view on every nav (both modes) + dynamic edge fades (left/right appear only when more chips hide that way). Verified lint/build/dev-200. Explained below per standing rule.
 - 2026-09-23: STEP 8 prompt received (`start STEP 8`). Category pages built (overlap cards, no photos yet) + verified (lint/build/dev-200/icon-200). Explained below per standing rule. Only STEP 9 (final verify) remains.
+- 2026-09-23: RECOLOR (Arabic, direct): beige → `#FCF9F4` pattern backdrop (`public/brand/pattern-bg.jpg`, body repeat 560px, sections transparent so it shows) + sage `#3B8F6B` as second color with deep green. All beige refs replaced (grep-verified), dots fixed to sage/green (were invisible beige-on-beige). Verified lint/build/dev-200/pattern-200. Explained below per standing rule.
+- 2026-09-23: Hero buttons unified to ALL sage (owner: alternating green/sage looked bad). Arch untouched. Verified lint/build.
+- 2026-09-23: ENGLISH-ONLY pivot (Arabic, direct): all Arabic copy → EN (hero, header, buttons, metadata), `ar` dropped from data, 0 Arabic chars verified by script. AR fonts kept loaded (unused) pending final call. Verified lint/build.
+- 2026-09-23: Menu content pass (Arabic, direct): Vee 60 + Aeropress moved onto Hot page (visible normally, listed first) + 1-line EN description added to ALL 70 items (counts: hot 23, fresh 16, iced/frappe/food 8, matcha 7). Researched: Lutas=Lotus Biscoff, Potato=sweet-potato no-coffee, Dolce=condensed-milk. Cards already render notes — no page change needed. Verified lint/build/dev-200.
+- 2026-09-23: Hero brand lockup centered+stacked (Arabic, direct): mark on top, name + tagline below, all centered (was horizontal row). Verified lint/build.

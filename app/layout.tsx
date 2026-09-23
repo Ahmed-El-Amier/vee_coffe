@@ -33,14 +33,14 @@ const baloo = Baloo_2({
 export const metadata: Metadata = {
   title: "Vee Coffee — Brewed to Brighten Your Day",
   description:
-    "Vee Coffee menu — roqan balak starts here. قهوة مختارة بعناية للحظاتك الجميلة.",
+    "Vee Coffee menu — peace of mind begins with your drink. Coffee crafted with care, for beautiful moments.",
   icons: {
     icon: "/brand/girl-mark.png",
   },
   openGraph: {
     title: "Vee Coffee — Brewed to Brighten Your Day",
     description:
-      "Vee Coffee menu. قهوة مختارة بعناية للحظاتك الجميلة.",
+      "Vee Coffee menu. Coffee crafted with care, for beautiful moments.",
     images: [
       {
         url: "/brand/hero-poster.jpg",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Vee Coffee — Brewed to Brighten Your Day",
-    description: "Vee Coffee menu. قهوة مختارة بعناية للحظاتك الجميلة.",
+    description: "Vee Coffee menu. Coffee crafted with care, for beautiful moments.",
     images: ["/brand/hero-poster.jpg"],
   },
 };
