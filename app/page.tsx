@@ -597,36 +597,36 @@ export default function VeeMenu() {
         ))}
       </nav>
 
-      {/* Dots progress (both modes) */}
-      <div className="absolute bottom-6 left-1/2 z-50 flex -translate-x-1/2 gap-2">
+      {/* Dots progress (both modes): vertical side rail, clear of content */}
+      <div className="absolute top-1/2 right-2 z-50 flex -translate-y-1/2 flex-col gap-2 sm:right-3">
         {PAGES.map((p) => (
           <button
             key={p.id}
             aria-label={`go to ${p.en}`}
             onClick={() => go(p.id)}
-            className="h-2 rounded-full transition-all"
+            className="w-2 rounded-full transition-all"
             style={{
-              width: active === p.id ? 28 : 8,
+              height: active === p.id ? 28 : 8,
               background: active === p.id ? '#3B8F6B' : 'rgba(39,60,51,.3)',
             }}
           />
         ))}
       </div>
 
-      {/* Desktop arrows */}
+      {/* Desktop arrows: bottom corners, clear of side dots */}
       {!isMobile && (
         <>
           <button
             aria-label="previous section"
             onClick={() => step(-1)}
-            className="bg-vee-bg text-vee-green absolute top-1/2 left-3 z-50 h-11 w-11 -translate-y-1/2 rounded-full text-xl font-bold shadow-lg"
+            className="bg-vee-bg text-vee-green absolute bottom-6 left-3 z-50 h-11 w-11 rounded-full text-xl font-bold shadow-lg"
           >
             ←
           </button>
           <button
             aria-label="next section"
             onClick={() => step(1)}
-            className="bg-vee-bg text-vee-green absolute top-1/2 right-3 z-50 h-11 w-11 -translate-y-1/2 rounded-full text-xl font-bold shadow-lg"
+            className="bg-vee-bg text-vee-green absolute right-3 bottom-6 z-50 h-11 w-11 rounded-full text-xl font-bold shadow-lg"
           >
             →
           </button>
