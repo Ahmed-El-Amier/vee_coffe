@@ -228,36 +228,80 @@ function HeroPage({ go }: { go: (target: string) => void }) {
   );
 }
 
-/* Scaffold category body: real data, temporary layout (STEP 8 designs). */
+/* STEP 8 — category pages. No product photos exist yet, so the overlap
+   language comes from the refs another way: price pill overlapping the
+   card edge + icon medallion overlapping the side + alternating
+   beige/green labels (Matcha-poster rhythm). Internal vertical scroll
+   is content scroll, not nav — allowed under the tap-only rule. */
+const CARD_ICONS = [
+  '/brand/icon-bean.png',
+  '/brand/icon-leaf.png',
+  '/brand/icon-heart.png',
+];
+
 function PageBody({ page }: { page: PageId }) {
   const items = itemsForPage(page);
   const meta = PAGES.find((p) => p.id === page);
   return (
-    <div className="flex h-full flex-col pt-20 pb-14">
-      <h1 data-enter className="font-en px-[8vw] text-4xl font-extrabold text-vee-green">
-        {meta?.en}{' '}
-        <span className="text-base font-semibold text-vee-green/60">
-          ({items.length} items)
-        </span>
-      </h1>
-      <div className="custom-scrollbar-x min-h-0 flex-1 overflow-x-auto overflow-y-hidden">
-        <div className="flex h-full items-center gap-5 px-[8vw]" style={{ width: 'max-content' }}>
-          {items.map((item) => (
-            <div
-              key={item.id}
-              data-enter
-              className="bg-vee-green text-vee-beige shadow-vee-card flex h-[44vh] w-[64vw] max-w-[300px] shrink-0 flex-col justify-between rounded-vee p-5 sm:w-[260px]"
-            >
-              <span className="font-en text-sm opacity-70">{meta?.en}</span>
-              <span className="font-en text-2xl font-bold">{item.name}</span>
-              <span className="font-en text-lg font-semibold">
-                {formatPrice(item)}
+    <div className="flex h-full flex-col pt-20">
+      <div className="custom-scrollbar-y min-h-0 flex-1 overflow-y-auto px-[6vw] pb-24">
+        <header data-enter className="bg-vee-beige/90 sticky top-0 z-10 pt-1 pb-4 backdrop-blur">
+          <h1 className="font-en text-vee-green text-4xl font-extrabold">
+            {meta?.en}
+          </h1>
+          <p className="font-ar text-vee-green/70 mt-1 text-lg">
+            {meta?.ar} · {items.length} أصناف
+          </p>
+        </header>
+        <div className="flex flex-col gap-4 pt-2">
+          {items.map((item, i) => {
+            const dark = i % 2 === 1;
+            return (
+              <article
+                key={item.id}
+                data-enter
+                className={`relative rounded-vee py-4 pr-4 pl-16 ${
+                  dark
+                    ? 'bg-vee-green text-vee-beige shadow-vee-card'
+                    : 'bg-vee-beige text-vee-green border-vee-green/20 border-2'
+                }`}
+              >
+                {/* price pill overlapping the top edge */}
+                <span
+                  className={`font-en absolute -top-3 right-5 rounded-full px-3.5 py-1 text-base font-extrabold shadow ${
+                    dark ? 'bg-vee-beige text-vee-green' : 'bg-vee-green text-vee-beige'
+                  }`}
+                >
+                  {formatPrice(item)}
+                </span>
+                {/* icon medallion overlapping the side */}
+                <span
+                  className={`bg-vee-beige absolute top-1/2 -left-2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full shadow ${
+                    dark ? '' : 'border-vee-green/20 border-2'
+                  }`}
+                >
+                  <Image
+                    src={CARD_ICONS[i % CARD_ICONS.length]}
+                    alt=""
+                    aria-hidden
+                    width={26}
+                    height={26}
+                    className="h-6 w-6 object-contain"
+                  />
+                </span>
+                <h3 className="font-en text-xl leading-snug font-bold">{item.name}</h3>
                 {item.note ? (
-                  <span className="block text-xs font-normal opacity-70">{item.note}</span>
+                  <p
+                    className={`font-en mt-0.5 text-xs ${
+                      dark ? 'text-vee-beige/70' : 'text-vee-green/60'
+                    }`}
+                  >
+                    {item.note}
+                  </p>
                 ) : null}
-              </span>
-            </div>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -278,6 +322,8 @@ export default function VeeMenu() {
   const isMobileRef = useRef(false);
   const mobileActiveRef = useRef<PageId>('hero');
   const mobileScrollRef = useRef<HTMLDivElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
+  const [navFade, setNavFade] = useState({ left: false, right: false });
   const mobileBusyRef = useRef(false);
   const celebratedRef = useRef<PageId>('hero');
   const curtainTimers = useRef<number[]>([]);
@@ -483,6 +529,37 @@ export default function VeeMenu() {
 
   const active: PageId = isMobile ? mobileActive : current;
 
+  /* Navbar affordance: edge fades show there is more to scroll.
+     Updated from the scroll event (handler setState is fine). */
+  useEffect(() => {
+    if (!mounted) return;
+    const el = navRef.current;
+    if (!el) return;
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      setNavFade({
+        left: el.scrollLeft > 4,
+        right: el.scrollLeft < max - 4,
+      });
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      el.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [mounted]);
+
+  /* Keep the active chip visible: center it whenever the page changes,
+     so the navbar never looks stuck on Home. DOM-only, no setState. */
+  useEffect(() => {
+    if (!mounted) return;
+    navRef.current
+      ?.querySelector<HTMLElement>('[data-active="true"]')
+      ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [mounted, active, isMobile]);
+
   if (!mounted) {
     return (
       <main className="bg-vee-beige relative h-screen w-screen overflow-hidden">
@@ -497,12 +574,26 @@ export default function VeeMenu() {
     <main className="bg-vee-beige relative h-screen w-screen overflow-hidden" style={{ touchAction: 'pan-x' }}>
       {/* Navbar z-50 above scroll container: 7 scrollable chips */}
       <nav
+        ref={navRef}
         className="bg-vee-green absolute top-4 left-1/2 z-50 flex max-w-[94vw] -translate-x-1/2 gap-1.5 overflow-x-auto rounded-full px-3 py-2 shadow-lg [&::-webkit-scrollbar]:hidden"
         style={{ scrollbarWidth: 'none' }}
       >
+        {navFade.left && (
+          <span
+            aria-hidden
+            className="from-vee-green pointer-events-none absolute inset-y-2 left-2 z-10 w-7 rounded-full bg-gradient-to-r to-transparent"
+          />
+        )}
+        {navFade.right && (
+          <span
+            aria-hidden
+            className="from-vee-green pointer-events-none absolute inset-y-2 right-2 z-10 w-7 rounded-full bg-gradient-to-l to-transparent"
+          />
+        )}
         {PAGES.map((p) => (
           <button
             key={p.id}
+            data-active={active === p.id}
             onClick={() => go(p.id)}
             className="font-en shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-opacity"
             style={{

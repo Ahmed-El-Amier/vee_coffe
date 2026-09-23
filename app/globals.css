@@ -56,3 +56,22 @@ body {
   background: var(--text-muted);
   border-radius: 999px;
 }
+
+/* STEP 8 — same treatment for vertical in-page lists (content scroll) */
+.custom-scrollbar-y {
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) transparent;
+}
+
+.custom-scrollbar-y::-webkit-scrollbar {
+  width: 8px;
+}
+
+.custom-scrollbar-y::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar-y::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 999px;
+}
