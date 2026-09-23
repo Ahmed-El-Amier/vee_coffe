@@ -1,35 +1,51 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { animate, stagger } from 'animejs';
+import { PAGES, formatPrice, itemsForPage, type PageId } from '../data/menu';
 
 /* ------------------------------------------------------------------ */
-/* TEST ONLY — throwaway prototype of the horizontal paging system.    */
-/* 3 pages: home / stack / projects (+ view_link alias of home).       */
-/* TAP-ONLY navigation (navbar / dots / arrows / keys) on all screens: */
-/* no wheel-edge switching, no swipe switching — kills scroll lag.     */
-/* Desktop (>=768px): full-page switcher. Mobile (<768px): locked      */
-/* strip, pages change only via eased programmatic tween.              */
+/* STEP 5 — the 7 real Vee pages on the approved motion engine.        */
+/* Same feel as the TEST: curtain + tap-only nav (navbar / dots /     */
+/* arrows / keys), overlap switch under the curtain. No wheel nav,     */
+/* no swipe nav, no snap. Content here is wired to data/menu.ts but    */
+/* still scaffold — STEP 6+7 designs hero, STEP 8 designs categories.  */
 /* ------------------------------------------------------------------ */
 
-const SECTIONS = ['home', 'stack', 'projects'] as const;
-type Section = (typeof SECTIONS)[number];
+const ORDER: PageId[] = PAGES.map((p) => p.id);
 
-const ALIAS: Record<string, Section> = { view_link: 'home' };
+const ALIAS: Record<string, PageId> = { view_link: 'hero' };
 
-function resolveSection(name: string): Section {
-  if ((SECTIONS as readonly string[]).includes(name)) return name as Section;
-  return ALIAS[name] ?? 'home';
+function resolvePage(name: string): PageId {
+  if ((ORDER as readonly string[]).includes(name)) return name as PageId;
+  return ALIAS[name] ?? 'hero';
+}
+
+function labelOf(id: PageId): string {
+  return PAGES.find((p) => p.id === id)?.en ?? id;
 }
 
 const TAP_SCROLL_MS = 950;
-/* Mobile gets the SAME full-screen curtain as desktop (no more top pill):
-   tap nav holds long enough to read, swipe celebrates only once settled. */
+/* Mobile curtain timing (desktop uses the 150/550/700 navigate chain) */
 const CURTAIN_COVER_MS = 150;
 const MOBILE_HOLD_TAP_MS = 900;
 const MOBILE_REVEAL_MS = 200;
+
+const sectionVariants = {
+  enter: (dir: number) =>
+    dir !== 0
+      ? { x: dir > 0 ? '100vw' : '-100vw', y: 0, opacity: 1, scale: 0.95 }
+      : {},
+  center: { x: 0, y: 0, opacity: 1, scale: 1 },
+  exit: (dir: number) => ({ x: dir < 0 ? '100vw' : '-100vw' }),
+};
+
+const sectionTransition = { x: { type: 'spring' as const, stiffness: 300, damping: 30 } };
+
+type Curtain = { name: PageId; dir: number; phase: 'cover' | 'hold' | 'reveal' } | null;
 
 /* Custom eased programmatic scroll (native smooth is too fast/abrupt).
    NOTE: temporarily forces scrollBehavior auto — the CSS class sets
@@ -84,65 +100,186 @@ function stripSectionLeft(container: HTMLElement, id: string): number | null {
   return left;
 }
 
-const sectionVariants = {
-  enter: (dir: number) =>
-    dir !== 0
-      ? { x: dir > 0 ? '100vw' : '-100vw', y: 0, opacity: 1, scale: 0.95 }
-      : {},
-  center: { x: 0, y: 0, opacity: 1, scale: 1 },
-  exit: (dir: number) => ({ x: dir < 0 ? '100vw' : '-100vw' }),
-};
-
-const sectionTransition = { x: { type: 'spring' as const, stiffness: 300, damping: 30 } };
-
-type Curtain = { name: Section; dir: number; phase: 'cover' | 'hold' | 'reveal' } | null;
-
-const PANEL_BG: Record<Section, string> = {
-  home: '#E9DCC3',
-  stack: '#273C33',
-  projects: '#DED2B8',
-};
-
-function TestCards({ seed, dark }: { seed: string; dark?: boolean }) {
+/* STEP 6+7 — hero (poster look, AR/RTL). Coffee/signature block
+   intentionally skipped for now (owner: later). Category buttons
+   navigate via the same tap engine. */
+function HeroPage({ go }: { go: (target: string) => void }) {
+  const cats = PAGES.filter((p) => p.id !== 'hero');
   return (
-    <div className="flex h-full items-center gap-6 px-[8vw]" style={{ width: '250vw' }}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <div
-          key={i}
-          data-enter
-          className="flex h-[46vh] w-[52vw] max-w-[420px] shrink-0 flex-col justify-between rounded-3xl p-6 sm:w-[300px]"
-          style={{
-            background: dark ? '#E9DCC3' : '#273C33',
-            color: dark ? '#273C33' : '#E9DCC3',
-          }}
-        >
-          <span className="text-sm opacity-70">TEST card</span>
-          <span className="text-3xl font-bold">
-            {seed} · {i}
-          </span>
-          <span className="text-sm opacity-70">swipe inside to browse →</span>
+    <div
+      className="relative flex h-full flex-col overflow-y-auto px-6 pt-20 pb-8"
+      lang="ar"
+      dir="rtl"
+    >
+      {/* line-icon decorations (brand pattern family) */}
+      <Image
+        src="/brand/icon-leaf.png"
+        alt=""
+        aria-hidden
+        width={32}
+        height={51}
+        className="pointer-events-none absolute top-24 left-4 -rotate-12 opacity-60"
+      />
+      <Image
+        src="/brand/icon-heart.png"
+        alt=""
+        aria-hidden
+        width={30}
+        height={28}
+        className="pointer-events-none absolute top-[46%] right-5 opacity-60"
+      />
+      <Image
+        src="/brand/icon-bean.png"
+        alt=""
+        aria-hidden
+        width={28}
+        height={28}
+        className="pointer-events-none absolute bottom-40 left-6 rotate-12 opacity-60"
+      />
+
+      {/* brand row */}
+      <div data-enter className="flex items-center gap-3">
+        <Image
+          src="/brand/girl-mark.png"
+          alt="Vee Coffee"
+          width={48}
+          height={82}
+          className="h-16 w-auto"
+          priority
+        />
+        <div>
+          <p className="font-en text-xl font-extrabold tracking-wide text-vee-green" dir="ltr">
+            Vee COFFEE
+          </p>
+          <p
+            className="font-en text-[10px] tracking-[0.22em] text-vee-green/70"
+            dir="ltr"
+          >
+            BREWED TO BRIGHTEN YOUR DAY
+          </p>
         </div>
-      ))}
+      </div>
+
+      {/* green arch with inverted headline (poster, flipped) */}
+      <div
+        data-enter
+        className="bg-vee-green mt-5 rounded-t-[9rem] px-6 pt-12 pb-7 text-center"
+      >
+        <h1 className="font-ar-display text-vee-beige text-4xl leading-[1.3] font-bold">
+          روقان بالك
+          <br />
+          يبدأ من مشروبك
+        </h1>
+        <p className="font-ar text-vee-beige/80 mt-3 text-base">
+          قهوة مختارة بعناية للحظاتك الجميلة
+        </p>
+      </div>
+
+      {/* category buttons */}
+      <div className="mt-5 grid grid-cols-2 gap-3">
+        {cats.map((c) => (
+          <button
+            key={c.id}
+            data-enter
+            onClick={() => go(c.id)}
+            className="bg-vee-green text-vee-beige font-ar rounded-full py-3 text-lg font-bold active:scale-95"
+          >
+            {c.ar}
+          </button>
+        ))}
+      </div>
+
+      {/* address + socials (the only "footer" — lives on hero by design) */}
+      <div className="mt-auto pt-6 text-center">
+        <p data-enter className="font-ar text-vee-green text-base font-semibold">
+          امام بوابه توشكا قدام صيدليه الصفه
+        </p>
+        <p data-enter className="font-en mt-1 text-sm text-vee-green/70" dir="ltr">
+          @veecoffee.eg
+        </p>
+        <div data-enter className="mt-3 flex items-center justify-center gap-2" dir="ltr">
+          <a
+            href="https://instagram.com/veecoffee.eg"
+            target="_blank"
+            rel="noreferrer"
+            className="font-en border-vee-green/30 text-vee-green rounded-full border px-4 py-1.5 text-xs font-bold"
+          >
+            Instagram
+          </a>
+          <a
+            href="https://tiktok.com/@veecoffee.eg"
+            target="_blank"
+            rel="noreferrer"
+            className="font-en border-vee-green/30 text-vee-green rounded-full border px-4 py-1.5 text-xs font-bold"
+          >
+            TikTok
+          </a>
+          <a
+            href="https://snapchat.com/add/veecoffee.eg"
+            target="_blank"
+            rel="noreferrer"
+            className="font-en border-vee-green/30 text-vee-green rounded-full border px-4 py-1.5 text-xs font-bold"
+          >
+            Snapchat
+          </a>
+        </div>
+      </div>
     </div>
   );
 }
 
-export default function HorizontalScrollTest() {
+/* Scaffold category body: real data, temporary layout (STEP 8 designs). */
+function PageBody({ page }: { page: PageId }) {
+  const items = itemsForPage(page);
+  const meta = PAGES.find((p) => p.id === page);
+  return (
+    <div className="flex h-full flex-col pt-20 pb-14">
+      <h1 data-enter className="font-en px-[8vw] text-4xl font-extrabold text-vee-green">
+        {meta?.en}{' '}
+        <span className="text-base font-semibold text-vee-green/60">
+          ({items.length} items)
+        </span>
+      </h1>
+      <div className="custom-scrollbar-x min-h-0 flex-1 overflow-x-auto overflow-y-hidden">
+        <div className="flex h-full items-center gap-5 px-[8vw]" style={{ width: 'max-content' }}>
+          {items.map((item) => (
+            <div
+              key={item.id}
+              data-enter
+              className="bg-vee-green text-vee-beige shadow-vee-card flex h-[44vh] w-[64vw] max-w-[300px] shrink-0 flex-col justify-between rounded-vee p-5 sm:w-[260px]"
+            >
+              <span className="font-en text-sm opacity-70">{meta?.en}</span>
+              <span className="font-en text-2xl font-bold">{item.name}</span>
+              <span className="font-en text-lg font-semibold">
+                {formatPrice(item)}
+                {item.note ? (
+                  <span className="block text-xs font-normal opacity-70">{item.note}</span>
+                ) : null}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function VeeMenu() {
   const [mounted, setMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [current, setCurrent] = useState<Section>('home');
+  const [current, setCurrent] = useState<PageId>('hero');
   const [dir, setDir] = useState(0);
   const [curtain, setCurtain] = useState<Curtain>(null);
-  const [mobileActive, setMobileActive] = useState<Section>('home');
-  const [mountedSections] = useState<Section[]>([...SECTIONS]);
+  const [mobileActive, setMobileActive] = useState<PageId>('hero');
+  const [mountedSections] = useState<PageId[]>([...ORDER]);
 
-  const currentRef = useRef<Section>('home');
+  const currentRef = useRef<PageId>('hero');
   const transitioningRef = useRef(false);
   const isMobileRef = useRef(false);
-  const mobileActiveRef = useRef<Section>('home');
+  const mobileActiveRef = useRef<PageId>('hero');
   const mobileScrollRef = useRef<HTMLDivElement | null>(null);
   const mobileBusyRef = useRef(false);
-  const celebratedRef = useRef<Section>('home');
+  const celebratedRef = useRef<PageId>('hero');
   const curtainTimers = useRef<number[]>([]);
 
   /* Mirror latest state into refs for event handlers (no setState here) */
@@ -159,7 +296,7 @@ export default function HorizontalScrollTest() {
       setIsMobile((prev) => {
         if (prev === mobile) return prev;
         if (!mobile) {
-          // entering desktop: carry mobile spy section into switcher
+          // entering desktop: carry mobile section into switcher
           const carried = mobileActiveRef.current;
           currentRef.current = carried;
           celebratedRef.current = carried;
@@ -187,16 +324,14 @@ export default function HorizontalScrollTest() {
       ?.scrollIntoView({ behavior: 'auto', inline: 'start', block: 'nearest' });
   }, [isMobile, mounted]);
 
+  /* Desktop navigate: switch UNDER the opaque curtain (overlap fix) */
   const navigate = useCallback((targetName: string) => {
-    const target = resolveSection(targetName);
-    const order = SECTIONS as readonly string[];
-    const diff = order.indexOf(target) - order.indexOf(currentRef.current);
+    const target = resolvePage(targetName);
+    const diff = ORDER.indexOf(target) - ORDER.indexOf(currentRef.current);
     if (diff === 0 || transitioningRef.current) return;
     const nextDir = diff > 0 ? 1 : -1;
     transitioningRef.current = true;
     setDir(nextDir);
-    // cover, then switch page UNDER the opaque curtain so the spring
-    // slide runs during hold (not after) — reveal shows an arrived page
     setCurtain({ name: target, dir: nextDir, phase: 'cover' });
     window.setTimeout(() => {
       setCurrent(target);
@@ -213,10 +348,9 @@ export default function HorizontalScrollTest() {
 
   const step = useCallback(
     (delta: 1 | -1) => {
-      const order = SECTIONS as readonly string[];
-      const idx = order.indexOf(currentRef.current) + delta;
-      if (idx < 0 || idx >= order.length) return;
-      navigate(order[idx]);
+      const idx = ORDER.indexOf(currentRef.current) + delta;
+      if (idx < 0 || idx >= ORDER.length) return;
+      navigate(ORDER[idx]);
     },
     [navigate],
   );
@@ -241,43 +375,35 @@ export default function HorizontalScrollTest() {
   );
 
   /* Programmatic mobile nav: eased tween instead of native smooth */
-  const scrollStripTo = useCallback((target: Section) => {
+  const scrollStripTo = useCallback((target: PageId) => {
     const container = mobileScrollRef.current;
     if (!container) return;
     const left = stripSectionLeft(container, `mobsec-${target}`);
     if (left === null) return;
-    // pre-sync so the spy doesn't react mid-tween
+    // pre-sync so nothing reacts mid-tween
     mobileActiveRef.current = target;
     setMobileActive(target);
     tweenStripTo(container, left);
   }, []);
 
-  /* Full curtain celebration on mobile — identical overlay to desktop */
+  /* Full curtain celebration on mobile — identical overlay to desktop.
+     The strip glides UNDER the curtain during hold. */
   const celebrateMobile = useCallback(
-    (target: Section, holdMs: number, withTween: boolean) => {
+    (target: PageId, holdMs: number) => {
       if (mobileBusyRef.current) return;
-      const order = SECTIONS as readonly string[];
       const prev = celebratedRef.current;
-      const diff = order.indexOf(target) - order.indexOf(prev);
+      const diff = ORDER.indexOf(target) - ORDER.indexOf(prev);
       if (diff === 0) return;
       mobileBusyRef.current = true;
       const d = diff > 0 ? 1 : -1;
-      // cover, then glide the strip UNDER the opaque curtain during hold —
-      // reveal shows the arrived page, nothing moves after the animation
       setCurtain({ name: target, dir: d, phase: 'cover' });
-      later(
-        () => {
-          setCurtain({ name: target, dir: d, phase: 'hold' });
-          if (withTween) scrollStripTo(target);
-        },
-        CURTAIN_COVER_MS,
-      );
-      later(
-        () => {
-          setCurtain({ name: target, dir: d, phase: 'reveal' });
-        },
-        CURTAIN_COVER_MS + holdMs,
-      );
+      later(() => {
+        setCurtain({ name: target, dir: d, phase: 'hold' });
+        scrollStripTo(target);
+      }, CURTAIN_COVER_MS);
+      later(() => {
+        setCurtain({ name: target, dir: d, phase: 'reveal' });
+      }, CURTAIN_COVER_MS + holdMs);
       later(
         () => {
           setCurtain(null);
@@ -292,25 +418,24 @@ export default function HorizontalScrollTest() {
 
   /* Tap nav (navbar / dots / arrows / keys): curtain + tween under reveal */
   const mobileTapNav = useCallback(
-    (target: Section) => {
+    (target: PageId) => {
       if (mobileBusyRef.current || !isMobileRef.current) return;
       if (mobileActiveRef.current === target && celebratedRef.current === target) return;
-      celebrateMobile(target, MOBILE_HOLD_TAP_MS, true);
+      celebrateMobile(target, MOBILE_HOLD_TAP_MS);
     },
     [celebrateMobile],
   );
 
-  /* Keyboard: arrows navigate (no modals in test) */
+  /* Keyboard: arrows navigate (no modals) */
   useEffect(() => {
     if (!mounted) return;
     const onKey = (e: KeyboardEvent) => {
       if (isMobileRef.current) {
-        const order = SECTIONS as readonly string[];
-        const idx = order.indexOf(mobileActiveRef.current);
-        if (e.key === 'ArrowRight' && idx < order.length - 1) {
-          mobileTapNav(order[idx + 1] as Section);
+        const idx = ORDER.indexOf(mobileActiveRef.current);
+        if (e.key === 'ArrowRight' && idx < ORDER.length - 1) {
+          mobileTapNav(ORDER[idx + 1]);
         } else if (e.key === 'ArrowLeft' && idx > 0) {
-          mobileTapNav(order[idx - 1] as Section);
+          mobileTapNav(ORDER[idx - 1]);
         }
         return;
       }
@@ -348,7 +473,7 @@ export default function HorizontalScrollTest() {
   const go = useCallback(
     (target: string) => {
       if (isMobileRef.current) {
-        mobileTapNav(resolveSection(target));
+        mobileTapNav(resolvePage(target));
       } else {
         navigate(target);
       }
@@ -356,60 +481,55 @@ export default function HorizontalScrollTest() {
     [navigate, mobileTapNav],
   );
 
-  const active: Section = isMobile ? mobileActive : current;
+  const active: PageId = isMobile ? mobileActive : current;
 
   if (!mounted) {
     return (
-      <main className="relative h-screen w-screen overflow-hidden">
+      <main className="bg-vee-beige relative h-screen w-screen overflow-hidden">
         <div className="flex h-full items-center justify-center">
-          <p>loading test…</p>
+          <p className="font-en text-vee-green">loading vee…</p>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden" style={{ touchAction: 'pan-x' }}>
-      {/* Navbar z-50 above scroll container */}
-      <nav className="absolute top-4 left-1/2 z-50 flex -translate-x-1/2 gap-2 rounded-full px-3 py-2 shadow-lg" style={{ background: '#273C33' }}>
-        {SECTIONS.map((s) => (
+    <main className="bg-vee-beige relative h-screen w-screen overflow-hidden" style={{ touchAction: 'pan-x' }}>
+      {/* Navbar z-50 above scroll container: 7 scrollable chips */}
+      <nav
+        className="bg-vee-green absolute top-4 left-1/2 z-50 flex max-w-[94vw] -translate-x-1/2 gap-1.5 overflow-x-auto rounded-full px-3 py-2 shadow-lg [&::-webkit-scrollbar]:hidden"
+        style={{ scrollbarWidth: 'none' }}
+      >
+        {PAGES.map((p) => (
           <button
-            key={s}
-            onClick={() => go(s)}
-            className="rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition-opacity"
+            key={p.id}
+            onClick={() => go(p.id)}
+            className="font-en shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-opacity"
             style={{
-              background: active === s ? '#E9DCC3' : 'transparent',
-              color: active === s ? '#273C33' : '#E9DCC3',
-              opacity: active === s ? 1 : 0.65,
+              background: active === p.id ? '#E9DCC3' : 'transparent',
+              color: active === p.id ? '#273C33' : '#E9DCC3',
+              opacity: active === p.id ? 1 : 0.65,
             }}
           >
-            {s}
+            {p.en}
           </button>
         ))}
       </nav>
 
       {/* Dots progress (both modes) */}
-      <div className="absolute bottom-16 left-1/2 z-50 flex -translate-x-1/2 gap-2">
-        {SECTIONS.map((s) => (
+      <div className="absolute bottom-6 left-1/2 z-50 flex -translate-x-1/2 gap-2">
+        {PAGES.map((p) => (
           <button
-            key={s}
-            aria-label={`go to ${s}`}
-            onClick={() => go(s)}
-            className="h-2 rounded-full transition-all"
+            key={p.id}
+            aria-label={`go to ${p.en}`}
+            onClick={() => go(p.id)}
+            className="bg-vee-beige h-2 rounded-full transition-all"
             style={{
-              width: active === s ? 28 : 8,
-              background: active === s ? '#E9DCC3' : 'rgba(233,220,195,.4)',
+              width: active === p.id ? 28 : 8,
+              opacity: active === p.id ? 1 : 0.45,
             }}
           />
         ))}
-      </div>
-
-      {/* Mode badge */}
-      <div
-        className="absolute bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full px-4 py-1 text-xs font-mono"
-        style={{ background: 'rgba(39,60,51,.85)', color: '#E9DCC3' }}
-      >
-        TEST · {isMobile ? 'mobile: tap navbar/dots to move' : 'desktop: click navbar/arrows/dots — no scroll nav'} · {active} {isMobile ? `(${SECTIONS.indexOf(active) + 1}/3)` : ''}
       </div>
 
       {/* Desktop arrows */}
@@ -418,16 +538,14 @@ export default function HorizontalScrollTest() {
           <button
             aria-label="previous section"
             onClick={() => step(-1)}
-            className="absolute top-1/2 left-3 z-50 h-11 w-11 -translate-y-1/2 rounded-full text-xl font-bold shadow-lg"
-            style={{ background: '#E9DCC3', color: '#273C33' }}
+            className="bg-vee-beige text-vee-green absolute top-1/2 left-3 z-50 h-11 w-11 -translate-y-1/2 rounded-full text-xl font-bold shadow-lg"
           >
             ←
           </button>
           <button
             aria-label="next section"
             onClick={() => step(1)}
-            className="absolute top-1/2 right-3 z-50 h-11 w-11 -translate-y-1/2 rounded-full text-xl font-bold shadow-lg"
-            style={{ background: '#E9DCC3', color: '#273C33' }}
+            className="bg-vee-beige text-vee-green absolute top-1/2 right-3 z-50 h-11 w-11 -translate-y-1/2 rounded-full text-xl font-bold shadow-lg"
           >
             →
           </button>
@@ -435,30 +553,20 @@ export default function HorizontalScrollTest() {
       )}
 
       {isMobile ? (
-        /* MOBILE: locked strip — pages change ONLY via tap (navbar/dots/keys) */
+        /* MOBILE: locked strip — pages change ONLY via tap */
         <div
           id="mobile-scroll-x"
           ref={mobileScrollRef}
           className="absolute inset-0 isolate h-full w-full overflow-x-hidden overflow-y-hidden"
           style={{ display: 'flex', flexDirection: 'row' }}
         >
-          {SECTIONS.map((s) => (
+          {PAGES.map((p) => (
             <section
-              key={s}
-              id={`mobsec-${s}`}
-              className="relative h-full w-screen min-w-[100vw] shrink-0"
-              style={{ background: PANEL_BG[s] }}
+              key={p.id}
+              id={`mobsec-${p.id}`}
+              className="bg-vee-beige relative h-full w-screen min-w-[100vw] shrink-0"
             >
-              {mountedSections.includes(s) ? (
-                <div className="flex h-full flex-col pt-20 pb-14">
-                  <h1 data-enter className="px-[8vw] text-4xl font-black capitalize" style={{ color: s === 'stack' ? '#E9DCC3' : '#273C33' }}>
-                    {s} <span className="text-base font-normal opacity-60">({SECTIONS.indexOf(s) + 1}/3 test)</span>
-                  </h1>
-                  <div className="custom-scrollbar-x min-h-0 flex-1 overflow-x-auto overflow-y-hidden">
-                    <TestCards seed={s} dark={s === 'stack'} />
-                  </div>
-                </div>
-              ) : null}
+              {p.id === 'hero' ? <HeroPage go={go} /> : <PageBody page={p.id} />}
             </section>
           ))}
         </div>
@@ -474,17 +582,9 @@ export default function HorizontalScrollTest() {
             animate="center"
             exit="exit"
             transition={sectionTransition}
-            className="custom-scrollbar-x absolute inset-0 isolate h-full w-full overflow-x-auto overflow-y-hidden"
-            style={{ background: PANEL_BG[current] }}
+            className="custom-scrollbar-x bg-vee-beige absolute inset-0 isolate h-full w-full overflow-x-auto overflow-y-hidden"
           >
-            <div className="flex h-full flex-col pt-20 pb-14">
-              <h1 data-enter className="px-[8vw] text-5xl font-black capitalize" style={{ color: current === 'stack' ? '#E9DCC3' : '#273C33' }}>
-                {current} <span className="text-lg font-normal opacity-60">(test page — move with navbar / arrows / dots only)</span>
-              </h1>
-              <div className="min-h-0 flex-1">
-                <TestCards seed={current} dark={current === 'stack'} />
-              </div>
-            </div>
+            {current === 'hero' ? <HeroPage go={go} /> : <PageBody page={current} />}
           </motion.div>
         </AnimatePresence>
       )}
@@ -501,10 +601,9 @@ export default function HorizontalScrollTest() {
                   ? { duration: 0.15, ease: 'easeOut' }
                   : { duration: 0.15, ease: 'easeIn' }
               }
-              className="absolute top-0 h-full"
+              className="bg-vee-green absolute top-0 h-full"
               style={{
                 ...(curtain.dir > 0 ? { right: 0 } : { left: 0 }),
-                background: '#273C33',
                 backdropFilter: 'blur(40px)',
                 WebkitBackdropFilter: 'blur(40px)',
               }}
@@ -525,7 +624,7 @@ export default function HorizontalScrollTest() {
                     className="curtain-name-stroke"
                     style={{ strokeDasharray: 400, strokeDashoffset: 400 }}
                   >
-                    {curtain.name}
+                    {labelOf(curtain.name)}
                   </text>
                 </svg>
               </div>

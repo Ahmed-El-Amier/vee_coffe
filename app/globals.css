@@ -1,7 +1,33 @@
 @import "tailwindcss";
 
+/* STEP 1 — Vee design tokens. Single source of truth for every
+   color/font used by the site (locked from the hero reference poster). */
+
+@theme {
+  /* Brand: exactly the two poster colors, nothing else */
+  --color-vee-beige: #e9dcc3;
+  --color-vee-green: #273c33;
+
+  /* Type: wired to next/font variables attached in app/layout.tsx */
+  --font-ar-display: var(--font-aref), "Aref Ruqaa", serif;
+  --font-ar: var(--font-cairo), "Cairo", sans-serif;
+  --font-en: var(--font-baloo), "Baloo 2", sans-serif;
+
+  /* Shape + elevation */
+  --radius-vee: 1.5rem;
+  --shadow-vee-card: 0 18px 40px -18px rgb(39 60 51 / 0.35);
+}
+
 :root {
   --text-muted: #8a7f68;
+}
+
+@layer base {
+  body {
+    background: var(--color-vee-beige);
+    color: var(--color-vee-green);
+    font-family: var(--font-en);
+  }
 }
 
 html,
@@ -10,7 +36,7 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* TEST ONLY — custom horizontal scrollbar for the paging prototype */
+/* Custom horizontal scrollbar for paging strips + card rows */
 .custom-scrollbar-x {
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
@@ -30,5 +56,3 @@ body {
   background: var(--text-muted);
   border-radius: 999px;
 }
-
-
