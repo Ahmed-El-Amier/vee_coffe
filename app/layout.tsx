@@ -1,24 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Aref_Ruqaa, Baloo_2, Cairo } from "next/font/google";
+import { Baloo_2 } from "next/font/google";
 import "./globals.css";
 
-/* STEP 1 — brand type, self-hosted via next/font (no Google requests
-   from the browser). Variables are mapped to utilities in globals.css
-   (@theme --font-ar-display / --font-ar / --font-en). */
-const aref = Aref_Ruqaa({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "700"],
-  variable: "--font-aref",
-  display: "swap",
-});
-
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-cairo",
-  display: "swap",
-});
-
+/* Brand type, self-hosted via next/font (no Google requests from the
+   browser). EN-only site: Baloo 2. (Arabic fonts removed 2026-09-23.) */
 const baloo = Baloo_2({
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
@@ -66,10 +51,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${aref.variable} ${cairo.variable} ${baloo.variable}`}
-    >
+    <html lang="en" className={baloo.variable}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

@@ -10,9 +10,8 @@
   --color-vee-green: #273c33;
   --color-vee-sage: #3b8f6b;
 
-  /* Type: wired to next/font variables attached in app/layout.tsx */
-  --font-ar-display: var(--font-aref), "Aref Ruqaa", serif;
-  --font-ar: var(--font-cairo), "Cairo", sans-serif;
+  /* Type: Baloo 2 via next/font variable attached in app/layout.tsx.
+     (Arabic fonts removed — EN-only site.) */
   --font-en: var(--font-baloo), "Baloo 2", sans-serif;
 
   /* Shape + elevation */

@@ -107,7 +107,7 @@ function HeroPage({ go }: { go: (target: string) => void }) {
   const cats = PAGES.filter((p) => p.id !== 'hero');
   return (
     <div
-      className="relative flex h-full flex-col overflow-y-auto px-6 pt-20 pb-8"
+      className="relative mx-auto flex h-full w-full max-w-md flex-col overflow-y-auto px-6 pt-20 pb-8"
       lang="en"
       dir="ltr"
     >
@@ -212,14 +212,6 @@ function HeroPage({ go }: { go: (target: string) => void }) {
           >
             TikTok
           </a>
-          <a
-            href="https://snapchat.com/add/veecoffee.eg"
-            target="_blank"
-            rel="noreferrer"
-            className="font-en border-vee-green/30 text-vee-green rounded-full border px-4 py-1.5 text-xs font-bold"
-          >
-            Snapchat
-          </a>
         </div>
       </div>
     </div>
@@ -242,13 +234,13 @@ function PageBody({ page }: { page: PageId }) {
   const meta = PAGES.find((p) => p.id === page);
   return (
     <div className="flex h-full flex-col pt-20">
-      <div className="custom-scrollbar-y min-h-0 flex-1 overflow-y-auto px-[6vw] pb-24">
+      <div className="custom-scrollbar-y mx-auto min-h-0 w-full max-w-md flex-1 overflow-y-auto px-[6vw] pb-24">
         <header data-enter className="bg-vee-bg/90 sticky top-0 z-10 pt-1 pb-4 backdrop-blur">
           <h1 className="font-en text-vee-green text-4xl font-extrabold">
             {meta?.en}
           </h1>
           <p className="font-en text-vee-green/70 mt-1 text-lg">
-            {meta?.en} · {items.length} items
+            {items.length} items
           </p>
         </header>
         <div className="flex flex-col gap-4 pt-2">
